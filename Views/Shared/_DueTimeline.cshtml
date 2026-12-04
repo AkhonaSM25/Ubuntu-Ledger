@@ -1,0 +1,48 @@
+@model DashboardViewModel
+@{
+    var access = (CircleAccess)ViewData["Access"]!;
+    var circleId = access.Circle.Id;
+    var shown = Model.Upcoming.Take(4).ToList();
+}
+@* Phone only: the next payment for each open loan, in date order. *@
+<section class="due only-mob">
+    <div class="due__head">
+        <h2 class="section-title">Payments due</h2>
+        <a class="due__all" asp-controller="Loans" asp-action="Index" asp-route-circleId="@circleId">See all</a>
+    </div>
+    @if (shown.Count == 0)
+    {
+        <partial name="_EmptyState" model="@(("No payments due", (string?)"Every accepted loan is paid up.", "plain"))" />
+    }
+    else
+    {
+        <ol class="due__list">
+            @for (var i = 0; i < shown.Count; i++)
+            {
+                var l = shown[i];
+                var date = l.NextDue!.Value;
+                var days = date.DayNumber - Model.Today.DayNumber;
+                var chip = days < 0 ? "bad" : days <= 7 ? "warn" : "plain";
+                var when = days < 0 ? Format.Plural(-days, "day") + " late" : days == 0 ? "Today" : Format.Plural(days, "day");
+                <li class="due__item">
+                    <div class="due__rail" aria-hidden="true">
+                        <span class="due__date@(i == 0 ? " due__date--next" : "")"><small>@Format.Mon[date.Month - 1]</small><b>@date.Day.ToString("00")</b></span>
+                        <span class="due__line"></span>
+                    </div>
+                    <a class="due__card" asp-controller="Loans" asp-action="Details" asp-route-circleId="@circleId" asp-route-id="@l.Loan.Id">
+                        <span class="due__row">
+                            <span class="due__title ellipsis">@(access.IsTreasurer ? l.Loan.Borrower.Name : l.Loan.Reference)</span>
+                            <span class="due__chip due__chip--@chip">@when</span>
+                        </span>
+                        <span class="due__amount">@Format.Zar(l.NextAmount)<span class="sr-only"> due @Format.Date(date)</span></span>
+                        <span class="due__bar" role="img" aria-label="@l.PercentRepaid percent repaid"><span style="width:@(l.PercentRepaid)%"></span></span>
+                    </a>
+                </li>
+            }
+        </ol>
+    }
+    @if (access.IsTreasurer)
+    {
+        <a class="btn btn--primary btn--block" asp-controller="Loans" asp-action="Create" asp-route-circleId="@circleId">@Ui.Icon("plus", 20, 2.1)New loan</a>
+    }
+</section>

@@ -64,6 +64,10 @@ public class DashboardController(CircleAccessService access, LoanService loans, 
             Awaiting = awaiting,
             Requests = shownRequests,
             Today = today,
+            Outstanding = outstanding,
+            InterestThisMonth = thisMonth,
+            // Phone timeline: every open loan, the oldest due date first, so overdue ones lead.
+            Upcoming = visible.Where(l => l.IsOpen && l.NextDue is not null).OrderBy(l => l.NextDue).ToList(),
         });
     }
 }

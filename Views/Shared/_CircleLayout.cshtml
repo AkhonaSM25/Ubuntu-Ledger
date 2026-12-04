@@ -6,6 +6,8 @@
     var me = access.Me;
     var role = access.IsTreasurer ? "Circle treasurer" : access.IsBackup ? "Backup treasurer" : "Member";
     var snapshot = ViewData["Snapshot"] as PaymentSnapshot;
+    // A page with its own phone header (Home's balance card) turns the top bar and circle bar off.
+    var hero = ViewData["Hero"] is true;
     var nav = new List<(string Key, string Label, string Icon, string Controller)> { ("dashboard", "Home", "home", "Dashboard"), ("payments", "Confirmations", "check", "Payments") };
     if (access.IsTreasurer) { nav.Add(("members", "Members", "users", "Members")); }
     nav.Add(("loans", "Loans", "wallet", "Loans"));
@@ -52,6 +54,8 @@
     </aside>
 
     @* phone top bar and circle switcher *@
+    @if (!hero)
+    {
     <header class="topbar only-mob">
         <partial name="_Brand" model="(true, false, true)" />
         <div style="display:flex;align-items:center;gap:4px">
@@ -65,6 +69,7 @@
         <span class="ellipsis">@access.Circle.Name · @role</span>
         @Ui.Icon("updown", 18)
     </a>
+    }
 
     <main class="main" id="main" tabindex="-1">
         <div class="main__inner stack">
