@@ -18,6 +18,10 @@ public class DashboardViewModel
     // Treasurer: loan requests waiting for an answer. Member: their own requests that are waiting or were answered recently.
     public required IReadOnlyList<LoanRequest> Requests { get; init; }
     public required DateOnly Today { get; init; }
+    // Phone home screen: the balance card and the upcoming payments timeline.
+    public decimal Outstanding { get; init; }
+    public decimal InterestThisMonth { get; init; }
+    public IReadOnlyList<LoanSummary> Upcoming { get; init; } = [];
 }
 
 public class MembersViewModel

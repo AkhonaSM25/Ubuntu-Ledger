@@ -7,8 +7,70 @@
     var circleId = access.Circle.Id;
     var hour = DateTime.Now.Hour;
     var greeting = access.IsTreasurer ? (hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening") : "Hello";
+    // Phones get the balance card and timeline once there are loans; desktop keeps the original layout.
+    var hero = Model.HasLoans;
+    ViewData["Hero"] = hero;
+    var deskOnly = hero ? " only-desk" : "";
+    var snapshot = ViewData["Snapshot"] as PaymentSnapshot;
+    var next = Model.Upcoming.FirstOrDefault();
+    var nextDays = next is null ? 0 : next.NextDue!.Value.DayNumber - Model.Today.DayNumber;
+    var nextText = next is null ? "Nothing due"
+        : nextDays < 0 ? Format.Plural(-nextDays, "day") + " late"
+        : nextDays == 0 ? "Today"
+        : "In " + Format.Plural(nextDays, "day");
 }
-<div class="page-head">
+@if (hero)
+{
+    <section class="hero only-mob">
+        <div class="hero__top">
+            @Ui.Avatar(access.Me.Initials, "44")
+            <div class="hero__who">
+                <span class="hero__soft">@greeting,</span>
+                <h1 class="hero__name ellipsis">@access.Me.FirstName</h1>
+            </div>
+            <a class="hero__icon" asp-controller="Payments" asp-action="Index" asp-route-circleId="@circleId" aria-label="Confirmations@(snapshot is { NeedsMyAction: > 0 } ? $", {snapshot.NeedsMyAction} waiting for you" : "")">
+                @Ui.Icon("mail", 20, 1.9)
+                @if (snapshot is { NeedsMyAction: > 0 }) { <span class="hero__dot"></span> }
+            </a>
+            <form method="post" asp-controller="Account" asp-action="Logout">
+                <button type="submit" class="hero__icon" aria-label="Sign out">@Ui.Icon("signout", 20, 1.9)</button>
+            </form>
+        </div>
+        <a class="hero__circle" asp-controller="Circles" asp-action="Index" aria-label="Switch circle">
+            <span class="ellipsis">@access.Circle.Name</span>@Ui.Icon("updown", 16)
+        </a>
+        <div>
+            <span class="hero__soft">@(access.IsTreasurer ? "Owed to the circle" : "You still owe")</span>
+            <div class="hero__total">@Format.Zar(Model.Outstanding)</div>
+        </div>
+        <div class="hero__tiles">
+            <div class="hero__tile">
+                <span class="hero__soft">@(access.IsTreasurer ? "Interest this month" : "Interest paid this month")</span>
+                <strong>@Format.Zar(Model.InterestThisMonth)</strong>
+            </div>
+            <div class="hero__tile">
+                <span class="hero__soft">@(nextDays < 0 ? "Oldest overdue" : "Next payment")</span>
+                <strong>@nextText</strong>
+            </div>
+        </div>
+        <div class="hero__actions">
+            @if (access.IsTreasurer)
+            {
+                <a class="btn hero__btn hero__btn--solid" asp-controller="Payments" asp-action="Create" asp-route-circleId="@circleId">@Ui.Icon("down", 18, 2.1)I received a payment</a>
+            }
+            @if (Model.OwnLoanId is { } heroLoan)
+            {
+                <a class="btn hero__btn @(access.IsTreasurer ? "" : "hero__btn--solid")" asp-controller="Payments" asp-action="Create" asp-route-circleId="@circleId" asp-route-loanId="@heroLoan">@Ui.Icon("down", 18, 2.1)I made a payment</a>
+            }
+            @if (!access.IsTreasurer)
+            {
+                <a class="btn hero__btn @(Model.OwnLoanId is null ? "hero__btn--solid" : "")" asp-controller="Requests" asp-action="Create" asp-route-circleId="@circleId">@Ui.Icon("plus", 18, 2.1)Request a loan</a>
+            }
+        </div>
+    </section>
+    <partial name="_DueTimeline" model="Model" />
+}
+<div class="page-head@(deskOnly)">
     <div class="page-head__text">
         <p class="eyebrow">@Format.LongDate(Model.Today)</p>
         <h1 class="page-title">@greeting, @access.Me.FirstName</h1>
@@ -37,7 +99,9 @@
     }
 </div>
 
-<partial name="_StatGrid" model="Model.Stats" />
+<div class="@deskOnly.Trim()">
+    <partial name="_StatGrid" model="Model.Stats" />
+</div>
 
 @if (Model.LoansToAccept.Count > 0)
 {
@@ -117,7 +181,7 @@
 
 @if (Model.HasLoans)
 {
-    <div class="two-col">
+    <div class="two-col only-desk">
         <section class="card">
             <div class="card__head">
                 <h2 class="section-title">Overdue loans</h2>
