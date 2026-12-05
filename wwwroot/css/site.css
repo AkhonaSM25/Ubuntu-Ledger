@@ -647,3 +647,10 @@ a.filter-chip[aria-current='true'] { border-color: var(--green); background: var
   .due__bar { height: 5px; border-radius: 999px; background: var(--cream); overflow: hidden; }
   .due__bar > span { display: block; height: 100%; background: var(--green); }
 }
+.due__body { position: relative; flex: 1; min-width: 0; }
+.due__remind {
+  position: absolute; top: 39px; right: 14px; min-height: 31px; padding: 0 12px;
+  display: inline-flex; align-items: center; gap: 6px; border-radius: 999px;
+  border: 1.5px solid var(--green); background: #fff; color: var(--green);
+  font-size: 12px; font-weight: 700; text-decoration: none;
+}
