@@ -7,8 +7,23 @@
     var circleId = access.Circle.Id;
     (string Key, string Label)[] filters = [("all", "All"), ("overdue", "Overdue"), ("soon", "Due soon"), ("ok", "Up to date"), ("paid", "Paid")];
     var overdueOrSoon = Model.Counts.GetValueOrDefault("overdue") + Model.Counts.GetValueOrDefault("soon");
+    var requests = (ViewData["Snapshot"] as PaymentSnapshot)?.Requests ?? 0;
 }
-<div class="page-head">
+@* Phone: summary card in place of the page heading and its buttons. *@
+<section class="loan-sum only-mob">
+    <div>
+        <h1 class="loan-sum__label">@ViewData["Title"] · outstanding on @Format.Plural(Model.OpenCount, "open loan")</h1>
+        <div class="loan-sum__total">@Format.Zar(Model.Outstanding)</div>
+    </div>
+    <div class="loan-sum__actions">
+        <a class="loan-sum__btn" asp-controller="Requests" asp-action="Index" asp-route-circleId="@circleId">@Ui.Icon("contacts", 18)Requests@(requests > 0 ? " · " + requests : "")</a>
+        @if (access.IsTreasurer)
+        {
+            <a class="loan-sum__btn" asp-action="Reminders" asp-route-circleId="@circleId">@Ui.Icon("mail", 18)Reminders@(overdueOrSoon > 0 ? " · " + overdueOrSoon : "")</a>
+        }
+    </div>
+</section>
+<div class="page-head only-desk">
     <div class="page-head__text">
         <h1 class="page-title">@ViewData["Title"]</h1>
         <p class="page-sub">@Format.Plural(Model.OpenCount, "open loan") · @Format.Zar(Model.Outstanding) outstanding</p>
@@ -22,7 +37,7 @@
         }
     </div>
 </div>
-<div style="display:flex;flex-direction:column;gap:12px">
+<div class="loan-tools" style="display:flex;flex-direction:column;gap:12px">
     <form method="get" role="search">
         <input type="hidden" name="filter" value="@Model.Filter" />
         <label class="affix search">
@@ -63,14 +78,14 @@
         }
     </section>
 }
-<section class="card">
+<section class="card loan-list">
     @foreach (var l in Model.Loans)
     {
         <a class="row row--tall" asp-action="Details" asp-route-circleId="@circleId" asp-route-id="@l.Loan.Id">
             @Ui.Avatar(l.Loan.Borrower.Initials)
             <span class="row__main" style="gap:6px">
                 <span class="row__title ellipsis">@l.Loan.Borrower.Name</span>
-                <span class="row__sub">@l.Loan.Reference · @Format.Zar(l.Loan.Principal) lent · @l.PercentRepaid% repaid</span>
+                <span class="row__sub">@l.Loan.Reference<span class="only-desk"> · @Format.Zar(l.Loan.Principal) lent</span> · @l.PercentRepaid% repaid</span>
                 <span class="progress progress--thin" aria-hidden="true"><span class="progress__bar" style="display:block;width:@(l.PercentRepaid)%"></span></span>
             </span>
             <span class="row__end" style="gap:6px"><span class="row__amt">@Format.Zar(l.Balance)</span>@Ui.Chip(l.Status)</span>
@@ -108,4 +123,8 @@
             }
         </details>
     </section>
+}
+@if (access.IsTreasurer)
+{
+    <a class="btn btn--primary btn--block loan-new only-mob" asp-action="Create" asp-route-circleId="@circleId">@Ui.Icon("plus", 20, 2.1)New loan</a>
 }
