@@ -22,6 +22,8 @@ public class DashboardViewModel
     public decimal Outstanding { get; init; }
     public decimal InterestThisMonth { get; init; }
     public IReadOnlyList<LoanSummary> Upcoming { get; init; } = [];
+    // WhatsApp reminder links by loan id: only the treasurer gets them, for other people's overdue loans.
+    public IReadOnlyDictionary<int, string> ReminderLinks { get; init; } = new Dictionary<int, string>();
 }
 
 public class MembersViewModel
