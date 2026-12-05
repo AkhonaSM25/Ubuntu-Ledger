@@ -654,3 +654,23 @@ a.filter-chip[aria-current='true'] { border-color: var(--green); background: var
   border: 1.5px solid var(--green); background: #fff; color: var(--green);
   font-size: 12px; font-weight: 700; text-decoration: none;
 }
+
+/* ---------- phone loans page: summary card, swipeable filters, pinned New loan ---------- */
+@media (max-width: 760px) {
+  .loan-sum { padding: 14px 12px 12px; border-radius: var(--r-card); background: var(--green); color: #fff; display: flex; flex-direction: column; gap: 10px; }
+  .loan-sum__label { margin: 0; font-size: 13px; font-weight: 600; }
+  .loan-sum__total { font-size: 30px; line-height: 1.2; font-weight: 800; letter-spacing: -0.01em; }
+  .loan-sum__actions { display: flex; gap: 8px; }
+  .loan-sum__btn {
+    flex: 1; min-height: 44px; display: flex; align-items: center; justify-content: center; gap: 8px; border-radius: var(--r-control);
+    background: #fff; color: var(--green); font-size: 14px; font-weight: 700; white-space: nowrap; text-decoration: none;
+  }
+  .loan-sum a:focus-visible { outline-color: var(--gold); }
+  .loan-tools { min-width: 0; }
+  .loan-tools .filter-chips { flex-wrap: nowrap; overflow-x: auto; padding: 5px; margin: -5px; }
+  .loan-tools .filter-chip { flex: 0 0 auto; }
+  .loan-list .row { padding-top: 10px; padding-bottom: 10px; }
+  .loan-list .row__chev { display: none; }
+  .loan-list .row__amt { white-space: nowrap; }
+  .loan-new { position: sticky; bottom: -16px; z-index: 5; flex: 0 0 auto; }
+}
