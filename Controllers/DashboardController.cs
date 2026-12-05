@@ -68,6 +68,20 @@ public class DashboardController(CircleAccessService access, LoanService loans, 
             InterestThisMonth = thisMonth,
             // Phone timeline: every open loan, the oldest due date first, so overdue ones lead.
             Upcoming = visible.Where(l => l.IsOpen && l.NextDue is not null).OrderBy(l => l.NextDue).ToList(),
+            ReminderLinks = visible
+                .Where(l => Access.IsTreasurer && l.Status == LoanStatus.Overdue && l.Loan.BorrowerId != Access.Me.Id)
+                .ToDictionary(l => l.Loan.Id, ReminderLink),
         });
+    }
+
+    // Opens WhatsApp with the message ready; the treasurer taps Send.
+    private string ReminderLink(LoanSummary l)
+    {
+        var borrower = l.Loan.Borrower;
+        var pay = Url.Action("Create", "Payments", new { circleId = Access.Circle.Id, loanId = l.Loan.Id }, Request.Scheme);
+        return WhatsApp.Link(borrower.Phone,
+            $"Hi {borrower.FirstName}, a friendly reminder from {Access.Me.FirstName} at {Access.Circle.Name}: your payment of {Format.Zar(l.NextAmount)} " +
+            $"for loan {l.Loan.Reference} was due on {Format.Date(l.NextDue!.Value)} ({Format.Plural(l.Days, "day")} ago). " +
+            $"You still owe {Format.Zar(l.Balance)}. After you pay, record it here: {pay}");
     }
 }

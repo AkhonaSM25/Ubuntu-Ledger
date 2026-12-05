@@ -29,6 +29,7 @@
                         <span class="due__date@(i == 0 ? " due__date--next" : "")"><small>@Format.Mon[date.Month - 1]</small><b>@date.Day.ToString("00")</b></span>
                         <span class="due__line"></span>
                     </div>
+                    <div class="due__body">
                     <a class="due__card" asp-controller="Loans" asp-action="Details" asp-route-circleId="@circleId" asp-route-id="@l.Loan.Id">
                         <span class="due__row">
                             <span class="due__title ellipsis">@(access.IsTreasurer ? l.Loan.Borrower.Name : l.Loan.Reference)</span>
@@ -37,6 +38,11 @@
                         <span class="due__amount">@Format.Zar(l.NextAmount)<span class="sr-only"> due @Format.Date(date)</span></span>
                         <span class="due__bar" role="img" aria-label="@l.PercentRepaid percent repaid"><span style="width:@(l.PercentRepaid)%"></span></span>
                     </a>
+                    @if (Model.ReminderLinks.TryGetValue(l.Loan.Id, out var url))
+                    {
+                        <a class="due__remind" href="@url" target="_blank" rel="noopener">@Ui.Icon("mail", 14)Remind<span class="sr-only"> @l.Loan.Borrower.Name</span></a>
+                    }
+                    </div>
                 </li>
             }
         </ol>
